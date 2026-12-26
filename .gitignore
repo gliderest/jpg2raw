@@ -1,0 +1,20 @@
+.venv/
+downloads/
+dataset_root/
+checkpoints/
+# outputs_dng*/
+images/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Heavy artifacts / raw images
+*.pt
+*.pth
+*.dng
+*.nef
+*.arw
+*.cr2
+*.cr3
+*.raf
