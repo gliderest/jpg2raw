@@ -10,6 +10,8 @@ import torch.nn.functional as F
 
 from models.wavelet_restormer import WaveletRestormerInverseISP
 from models.personalization import ISPPriorEncoder, ISPPriorEncoderV2
+from models.wavelet_restormer_phys import WaveletRestormerPhysInverseISP
+from eval.metrics import evaluate_batch
 
 
 def compute_support_exif(s_jpg: torch.Tensor, s_raw: torch.Tensor, eps: float = 1e-4) -> torch.Tensor:
@@ -323,9 +325,12 @@ def main():
         if args.arch in ("v2", "v3")
         else ISPPriorEncoder(cam_dim=128).to(device)
     )
-    model = WaveletRestormerInverseISP(dim=48, cam_dim=128).to(device)
     ckpt = torch.load(args.ckpt, map_location=device)
     enc.load_state_dict(ckpt["encoder"])
+    if any(k.startswith("phys_prior.") for k in ckpt["model"].keys()):
+        model = WaveletRestormerPhysInverseISP(dim=48, cam_dim=128).to(device)
+    else:
+        model = WaveletRestormerInverseISP(dim=48, cam_dim=128).to(device)
     model.load_state_dict(ckpt["model"])
     enc.eval()
     model.eval()
@@ -413,6 +418,16 @@ def main():
             ang = np.degrees(np.arccos(np.clip(dot / denom, -1.0, 1.0)))[mask].mean()
             print(f"  => Angle Err (R,G,B): {ang:.2f}°")
 
+            pred_eval_t = torch.from_numpy(pred).float().unsqueeze(0).to(device)
+            gt_eval_t = torch.from_numpy(r_np).float().unsqueeze(0).to(device)
+            metrics = evaluate_batch(pred_eval_t, gt_eval_t)
+            print(
+                f"  => [eval/metrics] PSNR: {metrics['psnr']:.2f} dB | "
+                f"Log-PSNR: {metrics['log_psnr']:.2f} dB | "
+                f"Angle Err: {metrics['angle_err']:.2f}°"
+            )
+
+
             g_avg = 0.5 * (pred[1] + pred[2])
             pred[1] = g_avg
             pred[2] = g_avg
@@ -432,7 +447,6 @@ def main():
             shutil.copy2(rp, orig_out)
             save_dng(gt_bayer, meta, gt_out, args.cam)
             save_dng(pred_bayer, meta, pred_out, args.cam)
-
 
             for idx, name in enumerate(["R", "G1", "G2", "B"]):
                 print(f"    p99.9 {name}: gt={np.percentile(r_np[idx], 99.9):.4f} | pred={np.percentile(pred[idx], 99.9):.4f}")

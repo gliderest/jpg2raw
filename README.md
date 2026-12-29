@@ -127,3 +127,24 @@ So sánh headroom vùng sáng (`p99.9` kênh `R` / `B`) giữa `v3.1` (bị `sig
 > **Quan trọng:** Không fine-tune trực tiếp từ checkpoint `v3.1` lên `v3.2` do khác biệt hàm kích hoạt đầu ra (`sigmoid` vs `softplus`).
 
 - Các điểm ảnh JPG bị cháy trắng hoàn toàn `(255, 255, 255)` bị mất thông tin cường độ tuyệt đối; trong trường hợp cần lõi đèn sáng trưng sát `1.0` ở `-4 EV`, có thể bật hậu xử lý **Clipped Highlight Lift** trong `export_dng_v3.py` (chỉ tác động vào pixel có `min(R, G, B) > 0.95`).
+
+## Cách chạy
+
+### 1. Zero-shot với ảnh bất kỳ (không cần GT)
+
+```bash
+python infer_any.py --input test.jpg --mode zero-shot
+
+```
+
+### 2. Zero-shot có so sánh GT (.nef / .dng / .cr2 / .arw)
+
+```bash
+python infer_any.py --input test.jpg --gt test.nef --mode zero-shot
+```
+
+### 3. Few-shot (K=1) có so sánh GT
+```bash
+python infer_any.py --input query.jpg --gt query.nef --mode few-shot --support-jpg C:\Users\Son\Downloads\my_code\jpg2raw\jpg2raw\test_img\SUN_2912.JPG --support-raw C:\Users\Son\Downloads\my_code\jpg2raw\jpg2raw\test_img\SUN_2912.NEF
+
+```

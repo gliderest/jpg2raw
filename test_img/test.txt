@@ -1,0 +1,1 @@
+python infer_any.py --input C:\Users\Son\Downloads\my_code\jpg2raw\jpg2raw\test_img\SUN_2911.JPG --gt C:\Users\Son\Downloads\my_code\jpg2raw\jpg2raw\test_img\SUN_2911.NEF --mode few-shot --support-jpg C:\Users\Son\Downloads\my_code\jpg2raw\jpg2raw\test_img\SUN_2912.JPG --support-raw C:\Users\Son\Downloads\my_code\jpg2raw\jpg2raw\test_img\SUN_2912.NEF
